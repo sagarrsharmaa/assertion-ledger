@@ -26,4 +26,6 @@ jobs:
       - run: uv sync --all-extras
       - run: uv run pytest -q
       - run: uv build
-      - run: uv publish --trusted-publishing always
+      # PyPA's action, not `uv publish`: it also uploads a signed provenance attestation
+      # (PEP 740), which PyPI shows as "built from this repo".
+      - uses: pypa/gh-action-pypi-publish@release/v1

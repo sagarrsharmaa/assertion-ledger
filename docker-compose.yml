@@ -1,0 +1,18 @@
+# Postgres for production-mode tests:
+#   docker compose up -d
+#   ASSERTION_LEDGER_TEST_PG=postgresql+psycopg://ledger:ledger@localhost:55433/ledger uv run pytest
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: assertion-ledger-postgres
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger   # local test database only
+      POSTGRES_DB: ledger
+    ports:
+      - "55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

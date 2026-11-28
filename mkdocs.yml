@@ -1,0 +1,30 @@
+site_name: assertion-ledger
+site_description: Decides which business fact an AI agent should trust when sources conflict.
+docs_dir: docs
+site_url: https://sagarrsharmaa.github.io/assertion-ledger/
+repo_url: https://github.com/sagarrsharmaa/assertion-ledger
+repo_name: assertion-ledger
+theme:
+  name: material
+  features: [navigation.sections, content.code.copy]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.superfences
+nav:
+  - Overview: index.md
+  - Concepts and policy: concepts.md
+  - Ingesting data: ingestion.md
+  - Agents (MCP and REST): agents.md
+  - Benchmark:
+      - Decision benchmark: benchmark-v1.md
+      - Extraction and end-to-end: extraction-v1.md
+  - Design decisions: decisions.md

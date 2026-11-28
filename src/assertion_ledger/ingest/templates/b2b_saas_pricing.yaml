@@ -1,0 +1,26 @@
+# Extraction vocabulary for the B2B SaaS pricing policy template.
+# The extractor may only emit these predicates; anything else is rejected as unknown_predicate.
+# subject_types: which subjects a predicate applies to; requires_any: the document must name
+# one of these words (e.g. the plan), otherwise the predicate is a guess and is rejected.
+predicates:
+  price.starter.monthly_inr:
+    description: Monthly price in INR that a customer pays for the Starter plan
+    currency: INR
+    subject_types: [customer]
+    requires_any: [starter]
+  price.growth.monthly_inr:
+    description: Monthly price in INR that a customer pays for the Growth plan
+    currency: INR
+    subject_types: [customer]
+    requires_any: [growth]
+  price.enterprise.monthly_inr:
+    description: Monthly price in INR that a customer pays for the Enterprise plan
+    currency: INR
+    subject_types: [customer]
+    requires_any: [enterprise]
+  deal.stage:
+    description: Current sales-pipeline stage of a deal (e.g. negotiation, closed won)
+    type: text
+  contact.billing_email:
+    description: Email address of the customer's billing contact
+    type: text

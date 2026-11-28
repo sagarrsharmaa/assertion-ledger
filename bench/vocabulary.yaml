@@ -1,0 +1,29 @@
+# Extraction vocabulary for ledger-bench. The extractor may only use these.
+# subject_types: which subjects a predicate applies to (customer:..., product:..., policy:...)
+# requires_any: the document must name one of these words, or the predicate is a guess
+predicates:
+  price.starter.monthly_inr:
+    description: Monthly price in INR that a customer pays for the Starter plan
+    currency: INR
+    subject_types: [customer]
+    requires_any: [starter]
+  price.growth.monthly_inr:
+    description: Monthly price in INR that a customer pays for the Growth plan
+    currency: INR
+    subject_types: [customer]
+    requires_any: [growth]
+  price.enterprise.monthly_inr:
+    description: Monthly price in INR that a customer pays for the Enterprise plan
+    currency: INR
+    subject_types: [customer]
+    requires_any: [enterprise]
+  price.list_monthly_inr:
+    description: List (catalogue) monthly price in INR of a plan in a regional price list
+    currency: INR
+    subject_types: [product]
+    requires_any: [list price, price list]
+  approval_limit.travel_usd:
+    description: Per-trip travel amount in USD that employees may book without VP approval
+    currency: USD
+    subject_types: [policy]
+    requires_any: [travel]

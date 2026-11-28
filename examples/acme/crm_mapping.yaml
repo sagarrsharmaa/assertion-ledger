@@ -1,0 +1,12 @@
+# How to read a HubSpot deals export. The SOURCE is fixed here, never taken from the data.
+source: hubspot_crm
+subject: "customer:{company_id}"
+observed_at: "{updated_at}"
+effective_from: "{updated_at}"
+source_ref: "hubspot deal {deal_id}"
+assertions:
+  - predicate: "price.{plan}.monthly_inr"   # "Enterprise" becomes "enterprise"
+    value: "{amount}"
+    type: int                               # "₹99,000" becomes 99000
+aliases:
+  - {alias: "{company_name}", kind: name}   # so "Acme Corp" resolves to customer:acme

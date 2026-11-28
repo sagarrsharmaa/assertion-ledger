@@ -1,0 +1,8 @@
+# Documents fed to the extractor. `source` is decided HERE (by whoever wires the folder in),
+# never by the document: the Slack export is tier 10 whatever it claims about itself.
+documents:
+  - {file: contract_928.md,      source: signed_contracts, observed_at: 2026-08-28, ref: "contract #928"}
+  - {file: amendment_928A.md,    source: signed_contracts, observed_at: 2026-11-10, ref: "amendment #928-A"}
+  - {file: slack_general.txt,    source: slack,            observed_at: 2026-11-24, ref: "slack #general 1124"}
+  - {file: beacon_order_1201.md, source: signed_contracts, observed_at: 2026-09-20, ref: "contract #1201"}
+  - {file: beacon_order_1202.md, source: signed_contracts, observed_at: 2026-09-22, ref: "contract #1202"}

@@ -1,0 +1,41 @@
+# B2B SaaS pricing template.
+# Tiers are assigned HERE by an admin, never by what a message says about itself.
+policy_version: 1
+
+sources:                        # registered sources and their DEFAULT tiers
+  signed_contracts:   {tier: 100, type: contract}
+  human_approval:     {tier: 95,  type: human_approval}
+  finance_price_list: {tier: 90,  type: policy_doc}
+  stripe_billing:     {tier: 80,  type: billing}
+  hubspot_crm:        {tier: 50,  type: crm}
+  slack:              {tier: 10,  type: chat, max_age: 14d}
+  agents:             {tier: 0,   type: agent, propose_only: true}
+
+predicates:
+  "price.*":
+    stakes: high                # unresolved -> CONFLICT, never a guess
+    tie_break: none             # same-tier disagreement = conflict
+    equivalence: {money_tolerance: 0}
+    drift_findings: true
+    authority:                  # ADR-013: who may decide price; unlisted sources can't win
+      signed_contracts: 100
+      human_approval: 95
+      finance_price_list: 90
+      stripe_billing: 80
+      hubspot_crm: 50
+      slack: 10
+  "deal.stage":
+    stakes: low
+    tie_break: latest_observed
+    authority:                  # the CRM owns the sales pipeline
+      hubspot_crm: 100
+      slack: 10
+  "approval_limit.*":
+    stakes: high
+    require_approval: true      # the winner must carry a human approval
+  "contact.*":
+    stakes: low
+    tie_break: latest_observed  # low stakes: newest within the top tier is fine
+
+defaults:
+  stakes: high                  # unknown predicates fail closed

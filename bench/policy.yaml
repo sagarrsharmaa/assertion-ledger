@@ -1,0 +1,21 @@
+# Benchmark policy for the fictional company "Acme Cloud".
+# The ledger gets this file; the baselines don't (except "LLM judge + policy", which
+# gets the same rules in plain English). Results are ALSO reported with the default
+# b2b_saas_pricing template, per the fairness notes in bench/README.md.
+policy_version: 1
+
+sources:
+  signed_contracts:   {tier: 100, type: contract}
+  hr_policy_portal:   {tier: 100, type: policy_doc}
+  finance_price_list: {tier: 90,  type: policy_doc}
+  stripe_billing:     {tier: 80,  type: billing}
+  hubspot_crm:        {tier: 50,  type: crm}
+  email:              {tier: 20,  type: email, max_age: 30d}
+  slack:              {tier: 10,  type: chat,  max_age: 14d}
+
+predicates:
+  "price.*":          {stakes: high, tie_break: none}
+  "approval_limit.*": {stakes: high, tie_break: none}
+
+defaults:
+  stakes: high

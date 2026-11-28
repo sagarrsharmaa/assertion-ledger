@@ -1,0 +1,89 @@
+[project]
+name = "assertion-ledger"
+version = "0.1.0"
+description = "Decides which business fact an AI agent should trust when sources conflict: authority policy, deterministic resolver, fail-closed, MCP server."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["ai-agents", "rag", "mcp", "knowledge", "data-quality", "survivorship", "bitemporal", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    "pydantic>=2.7",      # typed models + policy validation
+    "sqlalchemy>=2.0",    # portable SQL (SQLite now, Postgres later)
+    "pyyaml>=6.0",        # policy and mapping files
+]
+
+[project.urls]
+Homepage = "https://github.com/sagarrsharmaa/assertion-ledger"
+Source = "https://github.com/sagarrsharmaa/assertion-ledger"
+Documentation = "https://sagarrsharmaa.github.io/assertion-ledger/"
+Issues = "https://github.com/sagarrsharmaa/assertion-ledger/issues"
+
+[project.optional-dependencies]
+gemini = ["google-genai>=1.0"]  # LLM extraction (ingest_document, `assertion-ledger extract`)
+graphiti = ["graphiti-core>=0.30"]  # import Graphiti episodes (integrations.graphiti)
+mcp = [
+    "mcp>=1.2",
+]
+rest = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+postgres = [
+    "psycopg[binary]>=3.1",
+]
+
+[project.scripts]
+assertion-ledger = "assertion_ledger.cli:main"
+
+# Not published to PyPI: local-only tools. `uv sync` installs the dev group by default.
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "hypothesis>=6.100",                    # property-based tests for the resolver
+    "ruff>=0.6",
+    "numpy>=2.0",                           # bench: cosine similarity
+    "google-genai>=1.0",                    # bench: Gemini baselines
+    "graphiti-core[google-genai]==0.32.1",  # experiments/ and examples/graphiti_import.py
+    "python-dotenv",
+    "httpx>=0.29.0",
+    "mkdocs-material>=9.5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["*.md"]  # docs code blocks are hand-formatted; tests run the README's
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"bench/generate.py" = ["E501"]  # long human-readable record templates
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+# Ship ONLY these files in the source archive (never .env, .venv, experiments, docs).
+[tool.hatch.build.targets.sdist]
+include = ["src/", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/assertion_ledger"]

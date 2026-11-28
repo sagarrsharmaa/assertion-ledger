@@ -1,0 +1,29 @@
+name: Release
+
+# Publishing a GitHub release (tag vX.Y.Z) builds the package and uploads it to PyPI.
+# Trusted publishing: PyPI is configured to trust this workflow, so no API token is
+# stored anywhere. Each upload gets a provenance attestation linking it to this repo.
+on:
+  release:
+    types: [published]
+
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write   # lets PyPI verify this run is this repo's release workflow
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Tag must match the package version
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
+      - run: uv sync --all-extras
+      - run: uv run pytest -q
+      - run: uv build
+      - run: uv publish --trusted-publishing always

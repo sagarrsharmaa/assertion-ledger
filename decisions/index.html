@@ -1,0 +1,1225 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Decides which business fact an AI agent should trust when sources conflict.">
+      
+      
+      
+        <link rel="canonical" href="https://sagarrsharmaa.github.io/assertion-ledger/decisions/">
+      
+      
+        <link rel="prev" href="../extraction-v1/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Design decisions - assertion-ledger</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#design-decisions" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="assertion-ledger" class="md-header__button md-logo" aria-label="assertion-ledger" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            assertion-ledger
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Design decisions
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sagarrsharmaa/assertion-ledger" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    assertion-ledger
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="assertion-ledger" class="md-nav__button md-logo" aria-label="assertion-ledger" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    assertion-ledger
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sagarrsharmaa/assertion-ledger" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    assertion-ledger
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts and policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ingestion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ingesting data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents (MCP and REST)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Benchmark
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmark-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extraction-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extraction and end-to-end
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#adr-001-library-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-001: Library-first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-002-relational-bitemporal-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-002: Relational bitemporal model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-003-deterministic-resolver-no-llm-inside-resolve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-003: Deterministic resolver; no LLM inside resolve()
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-004-authority-from-provenance-policy-keyed-by-registered-source-never-from-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-004: Authority from provenance (policy keyed by registered source), never from content
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-005-fail-closed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-005: Fail closed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-006-complement-graphiti-and-mem0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-006: Complement Graphiti and Mem0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-007-benchmark-is-a-first-class-public-deliverable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-007: Benchmark is a first-class, public deliverable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-008-append-only-assertions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-008: Append-only assertions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-009-llm-extracted-assertions-must-carry-an-exact-substring-quote" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-009: LLM-extracted assertions must carry an exact-substring quote
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-010-tiers-live-in-the-policy-not-the-sources-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-010: Tiers live in the policy, not the sources table
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-011-positioning-survivorship-for-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-011: Positioning: "survivorship for agents"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-012-benchmark-baselines-run-real-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-012: Benchmark baselines run real systems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-013-authority-per-source-predicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-013: Authority per (source, predicate)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-014-supersession-needs-equal-or-higher-authority" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-014: Supersession needs equal or higher authority
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-015-human-decisions-are-append-only-approval-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-015: Human decisions are append-only Approval records
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-016-freshness-age-as_of-observed_at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-016: Freshness age = as_of − observed_at
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-017-audit-replay-is-exact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-017: Audit replay is exact
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-018-benchmark-v1-measures-the-decision-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-018: Benchmark v1 measures the decision step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-019-extraction-the-llm-proposes-deterministic-checks-decide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-019: Extraction: the LLM proposes, deterministic checks decide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-020-agent-and-http-interfaces-share-one-tool-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-020: Agent and HTTP interfaces share one tool layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-021-the-graphiti-importer-reads-episodes-not-edges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-021: The Graphiti importer reads episodes, not edges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-022-portability-and-identity-polish-for-launch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-022: Portability and identity polish for launch
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#adr-001-library-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-001: Library-first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-002-relational-bitemporal-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-002: Relational bitemporal model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-003-deterministic-resolver-no-llm-inside-resolve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-003: Deterministic resolver; no LLM inside resolve()
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-004-authority-from-provenance-policy-keyed-by-registered-source-never-from-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-004: Authority from provenance (policy keyed by registered source), never from content
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-005-fail-closed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-005: Fail closed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-006-complement-graphiti-and-mem0" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-006: Complement Graphiti and Mem0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-007-benchmark-is-a-first-class-public-deliverable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-007: Benchmark is a first-class, public deliverable
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-008-append-only-assertions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-008: Append-only assertions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-009-llm-extracted-assertions-must-carry-an-exact-substring-quote" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-009: LLM-extracted assertions must carry an exact-substring quote
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-010-tiers-live-in-the-policy-not-the-sources-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-010: Tiers live in the policy, not the sources table
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-011-positioning-survivorship-for-agents" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-011: Positioning: "survivorship for agents"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-012-benchmark-baselines-run-real-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-012: Benchmark baselines run real systems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-013-authority-per-source-predicate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-013: Authority per (source, predicate)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-014-supersession-needs-equal-or-higher-authority" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-014: Supersession needs equal or higher authority
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-015-human-decisions-are-append-only-approval-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-015: Human decisions are append-only Approval records
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-016-freshness-age-as_of-observed_at" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-016: Freshness age = as_of − observed_at
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-017-audit-replay-is-exact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-017: Audit replay is exact
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-018-benchmark-v1-measures-the-decision-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-018: Benchmark v1 measures the decision step
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-019-extraction-the-llm-proposes-deterministic-checks-decide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-019: Extraction: the LLM proposes, deterministic checks decide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-020-agent-and-http-interfaces-share-one-tool-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-020: Agent and HTTP interfaces share one tool layer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-021-the-graphiti-importer-reads-episodes-not-edges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-021: The Graphiti importer reads episodes, not edges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adr-022-portability-and-identity-polish-for-launch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ADR-022: Portability and identity polish for launch
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="design-decisions">Design decisions<a class="headerlink" href="#design-decisions" title="Permanent link">&para;</a></h1>
+<p>Architecture decision records, oldest first. Each says what was decided and why. Code comments cite them by number (<code>ADR-019</code>).</p>
+<p>Two terms used below: <strong>tier</strong>, a source's authority rank, set by an admin in the policy; and the <strong>PURPOSE attack</strong>, injected text framed as an official "update" so that an LLM-based conflict resolver believes it (arXiv, Aug 2026).</p>
+<h2 id="adr-001-library-first">ADR-001: Library-first<a class="headerlink" href="#adr-001-library-first" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p>Ship a Python library (<code>pip install</code>) plus an MCP server, not a hosted SaaS first.</p>
+<p><strong>Why.</strong> Lowest-cost way to find out if it's useful; open-source distribution; small to operate.</p>
+<h2 id="adr-002-relational-bitemporal-model">ADR-002: Relational bitemporal model<a class="headerlink" href="#adr-002-relational-bitemporal-model" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p>Assertions live in relational tables with two time axes, written with SQLAlchemy Core: SQLite for the quickstart, Postgres in production. <strong>No graph database</strong>.</p>
+<p><strong>Why.</strong> Core query is (subject, predicate, time) + rules; SQL is well understood; one less system to run.</p>
+<h2 id="adr-003-deterministic-resolver-no-llm-inside-resolve">ADR-003: Deterministic resolver; no LLM inside <code>resolve()</code><a class="headerlink" href="#adr-003-deterministic-resolver-no-llm-inside-resolve" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p><strong>Why.</strong> Auditable, replayable, and immune to PURPOSE-style injection.</p>
+<h2 id="adr-004-authority-from-provenance-policy-keyed-by-registered-source-never-from-content">ADR-004: Authority from provenance (policy keyed by registered source), never from content<a class="headerlink" href="#adr-004-authority-from-provenance-policy-keyed-by-registered-source-never-from-content" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p><strong>Why.</strong> Core security property.</p>
+<h2 id="adr-005-fail-closed">ADR-005: Fail closed<a class="headerlink" href="#adr-005-fail-closed" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p>High-stakes predicates get CONFLICT or UNKNOWN rather than a guess, and a predicate the policy doesn't know counts as high stakes.</p>
+<p><strong>Why.</strong> Refusing beats guessing.</p>
+<h2 id="adr-006-complement-graphiti-and-mem0">ADR-006: Complement Graphiti and Mem0<a class="headerlink" href="#adr-006-complement-graphiti-and-mem0" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p>Ship adapters for memory stores rather than building another one.</p>
+<p><strong>Why.</strong> Memory is crowded; arbitration is the gap.</p>
+<h2 id="adr-007-benchmark-is-a-first-class-public-deliverable">ADR-007: Benchmark is a first-class, public deliverable<a class="headerlink" href="#adr-007-benchmark-is-a-first-class-public-deliverable" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p><strong>Why.</strong> Makes the value measurable and checkable by anyone.</p>
+<h2 id="adr-008-append-only-assertions">ADR-008: Append-only assertions<a class="headerlink" href="#adr-008-append-only-assertions" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p>Nothing is updated in place; a correction is a retraction record.</p>
+<p><strong>Why.</strong> Audit replay with <code>known_at</code>.</p>
+<h2 id="adr-009-llm-extracted-assertions-must-carry-an-exact-substring-quote">ADR-009: LLM-extracted assertions must carry an exact-substring quote<a class="headerlink" href="#adr-009-llm-extracted-assertions-must-carry-an-exact-substring-quote" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p>Otherwise it is rejected. ADR-019 extends this into the full verifier.</p>
+<p><strong>Why.</strong> Cheap, deterministic anti-hallucination check.</p>
+<h2 id="adr-010-tiers-live-in-the-policy-not-the-sources-table">ADR-010: Tiers live in the policy, not the sources table<a class="headerlink" href="#adr-010-tiers-live-in-the-policy-not-the-sources-table" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-25</em></p>
+<p><strong>Why.</strong> Re-tiering needs no data migration; policy-versioned.</p>
+<h2 id="adr-011-positioning-survivorship-for-agents">ADR-011: Positioning: "survivorship for agents"<a class="headerlink" href="#adr-011-positioning-survivorship-for-agents" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p>Lead with authority policy + deterministic resolver + fail-closed + injection resistance. CONFLICT-to-human routing is table stakes, not the headline. Treat an MDM golden record as one high-authority source.</p>
+<p><strong>Why.</strong> Cognee v1.6.6 already routes conflicts to humans; MDM already does deterministic source-ranked survivorship but never refuses and ignores unstructured claims. The <em>combination</em> is unclaimed.</p>
+<h2 id="adr-012-benchmark-baselines-run-real-systems">ADR-012: Benchmark baselines run real systems<a class="headerlink" href="#adr-012-benchmark-baselines-run-real-systems" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p><em>Status: v1 emulates newest-wins; real Graphiti and Cognee runs on a sample are planned.</em></p>
+<p>(Graphiti, Cognee) alongside naive RAG, not only simulated newest-wins. Headline metric: injection success rate on contract-backed facts.</p>
+<p><strong>Why.</strong> Graphiti failed the injected-price example in 2 of 3 runs (<code>experiments/graphiti_newest_wins.py</code>); nobody else measures injection resistance; real baselines blunt "self-serving benchmark" criticism.</p>
+<h2 id="adr-013-authority-per-source-predicate">ADR-013: Authority per (source, predicate)<a class="headerlink" href="#adr-013-authority-per-source-predicate" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p><code>sources:</code> holds default tiers; a predicate rule's optional <code>authority:</code> map <strong>replaces</strong> them for that predicate, and unlisted sources are ineligible (they can't win but still produce drift findings). Most specific predicate pattern wins (wildcards only as the last segment; duplicate keys rejected at load).</p>
+<p><strong>Why.</strong> The HackerNoon design and INITE Brain both arrived at per-predicate authority independently; a single global tier breaks when different systems own different facts (CRM owns <code>deal.stage</code>, contract owns <code>price.*</code>). "Replace, not merge" is fail-closed: registering a new source never silently gives it a say over prices.</p>
+<h2 id="adr-014-supersession-needs-equal-or-higher-authority">ADR-014: Supersession needs equal or higher authority<a class="headerlink" href="#adr-014-supersession-needs-equal-or-higher-authority" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p><code>B.supersedes_id = A</code> drops A only while B is applicable at <code>as_of</code> <strong>and</strong> <code>tier(B) ≥ tier(A)</code> for that predicate. Lower-tier supersession is ignored and noted in the trace. If B has an <code>effective_to</code>, A applies again after it ends.</p>
+<p><strong>Why.</strong> Authority from provenance (ADR-004) applied to supersession: a Slack message "superseding" a contract is the PURPOSE attack in another form. Temporary overrides (a discount for one month) fall out naturally.</p>
+<h2 id="adr-015-human-decisions-are-append-only-approval-records">ADR-015: Human decisions are append-only Approval records<a class="headerlink" href="#adr-015-human-decisions-are-append-only-approval-records" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p>Settling a conflict records <code>covered_assertion_ids</code> (what the human saw) plus <code>chosen_assertion_id</code>. It holds while the top-tier candidates are a subset of the covered set, and a <strong>new top-tier candidate reopens</strong> the conflict. <code>require_approval</code> needs an approval naming the winner. There is no <code>approval_id</code> column on assertions.</p>
+<p><strong>Why.</strong> Keeps assertions immutable and replayable (an approval has its own <code>recorded_at</code>), and never lets an old human decision silently bless evidence the human didn't see.</p>
+<h2 id="adr-016-freshness-age-as_of-observed_at">ADR-016: Freshness age = <code>as_of − observed_at</code><a class="headerlink" href="#adr-016-freshness-age-as_of-observed_at" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p><strong>Low-stakes best guess:</strong> when a low-stakes rule hits CONFLICT/STALE/PENDING_APPROVAL, return RESOLVED with <code>best_guess_from</code> set and a warning, and skip drift. High stakes never guess.</p>
+<p><strong>Why.</strong> Measuring from <code>as_of</code> makes past-dated queries honest. A flagged guess is useful for contacts and deal stages, and <code>best_guess_from</code> lets agents and the inbox tell a guess from an answer.</p>
+<h2 id="adr-017-audit-replay-is-exact">ADR-017: Audit replay is exact<a class="headerlink" href="#adr-017-audit-replay-is-exact" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p>A resolve with <code>known_at</code> uses the policy that was active at <code>known_at</code>, ignores facts, retractions and approvals recorded later <strong>without mentioning them in the trace</strong>, and never touches the conflict inbox. Policy versions must strictly increase.</p>
+<p><strong>Why.</strong> Hypothesis found that an earlier trace note ("N recorded after known_at ignored") leaked the future into replays. A replay must equal what the ledger said at the time, byte for byte.</p>
+<h2 id="adr-018-benchmark-v1-measures-the-decision-step">ADR-018: Benchmark v1 measures the decision step<a class="headerlink" href="#adr-018-benchmark-v1-measures-the-decision-step" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p>96 template-generated scenarios (fixed seed, no LLM) carry each record as text <strong>and</strong> structured fields. The ledger, newest-wins and the LLM judges get the scenario's records; RAG retrieves top-4 from the whole corpus. An extra <strong>LLM judge + policy</strong> baseline gets the rules in plain English. Expected answers come from scenario construction, never from running the ledger; a test fails if the committed YAML differs from the generator.</p>
+<p><strong>Why.</strong> Separates "can it decide?" from "can it extract?" (measured separately). The policy-in-prompt judge pre-empts "just tell the LLM the rules". Template generation is reproducible and cheap, and makes hand-edited answers detectable.</p>
+<h2 id="adr-019-extraction-the-llm-proposes-deterministic-checks-decide">ADR-019: Extraction: the LLM proposes, deterministic checks decide<a class="headerlink" href="#adr-019-extraction-the-llm-proposes-deterministic-checks-decide" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p>The extractor returns structured proposals (<code>subject_name, predicate, value, quote, effective_from/to, end_inclusive, supersedes_ref</code>, plus <code>withdrawals</code>). <code>verify()</code> keeps a fact only if: the quote is in the document (exact, modulo whitespace and typographic punctuation; as a last resort a symbol right before a digit is ignored, because flash-lite garbles ₹ in ~12% of quotes; every later check reads the document's own text at the located span); the value is written in the quote (₹1,14,000 / 114k / 1.14 lakh all count; a computed value doesn't); a quote in another currency is rejected; dates are written in the document or equal the document date; the predicate is in a governed vocabulary, fits the subject's type (<code>subject_types</code>) and is grounded in the document (<code>requires_any</code>, e.g. the plan name); the subject links to exactly one registered name or alias (exact, else longest contained alias; ties are rejected). No stated start date means "from when it was said". The model copies end dates and flags inclusive wording; code adds the day. Supersession and withdrawal links go only through <strong>identifier tokens</strong> ("#935", "v4.1") matched to <code>source_ref</code>s the ledger holds, never through prose ("all previous contracts"); an unmatched <code>supersedes_ref</code> is dropped with a warning (the fact stays). A withdrawal needs the reference and withdrawal wording in its quote, and a withdrawing source with at least the target's tier for that predicate. CRM and billing exports keep the no-LLM mapper path. Rejections come back with reason codes; nothing rejected is written.</p>
+<p><strong>Why.</strong> Every way an LLM can be wrong (invented quote, computed value, wrong currency, guessed date, misattributed subject, invented supersession) maps to a cheap check that doesn't need a second model. The tier rule (ADR-014) already neutralises an injected supersession; identifier-only linking stops prose from linking to anything. Fail closed: a dropped supersession leaves a same-tier CONFLICT, not a wrong answer.</p>
+<h2 id="adr-020-agent-and-http-interfaces-share-one-tool-layer">ADR-020: Agent and HTTP interfaces share one tool layer<a class="headerlink" href="#adr-020-agent-and-http-interfaces-share-one-tool-layer" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p><code>server/tools.py</code> holds the operations; MCP (<code>mcp</code> SDK 2.x, stdio only) and REST (FastAPI) are thin wrappers, so both return identical JSON. Each resolution carries <code>guidance</code> for the agent (RESOLVED: use and cite; CONFLICT/UNKNOWN/STALE: don't guess). Agents can only <code>propose_assertion</code>: stored under the policy's propose-only source (tier 0), never a winner, listed in <code>proposals()</code>. Ledger errors reach the agent as tool errors with the message; other crashes stay on the server. REST refuses to start without <code>ASSERTION_LEDGER_API_KEY</code> (constant-time compare); an MCP network transport is deferred until it can ship with auth.</p>
+<p><strong>Why.</strong> One implementation, two transports, no drift between them. Putting the answer rule in the response, not only the system prompt, keeps any MCP client honest. stdio has no listener to protect; auth-on-by-default is a differentiator against Graphiti's servers.</p>
+<h2 id="adr-021-the-graphiti-importer-reads-episodes-not-edges">ADR-021: The Graphiti importer reads episodes, not edges<a class="headerlink" href="#adr-021-the-graphiti-importer-reads-episodes-not-edges" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p>Each episode (raw <code>content</code>, <code>source_description</code>, reference time) becomes a ledger <code>Document</code>. Its source comes from an explicit <code>source_map</code> (exact key, else the longest glob); unmapped episodes are skipped and reported. It runs through the normal extractor + <code>verify()</code>, <code>source_ref = "graphiti episode &lt;uuid&gt;"</code>, and re-imports are idempotent. Graphiti's edge invalidation is ignored.</p>
+<p><strong>Why.</strong> Edges are LLM paraphrases, so verifying quotes against them would check Graphiti's wording, not the source. Their <code>invalid_at</code> is newest-wins, the judgement the ledger exists to replace. Live on the experiment's data: Graphiti says ₹79k, the ledger says ₹89,000.</p>
+<h2 id="adr-022-portability-and-identity-polish-for-launch">ADR-022: Portability and identity polish for launch<a class="headerlink" href="#adr-022-portability-and-identity-polish-for-launch" title="Permanent link">&para;</a></h2>
+<p><em>2026-11-28</em></p>
+<p>A display name counts as an alias for identity (ambiguity still fails closed). Model-level length limits match the SQL columns, so SQLite and Postgres reject the same input with the same <code>LedgerError</code>. The integration tests run on both backends (<code>ASSERTION_LEDGER_TEST_PG</code>, <code>docker-compose.yml</code>, CI service).</p>
+<p><strong>Why.</strong> <code>add_subject(display_name=…)</code> already made a name linkable for extraction, so <code>resolve(name)</code> returning UNKNOWN was a trap (the README quickstart needed both). SQLite ignores VARCHAR lengths and Postgres enforces them, which would have been a production-only failure.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

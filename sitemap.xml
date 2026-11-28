@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+         <loc>https://sagarrsharmaa.github.io/assertion-ledger/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://sagarrsharmaa.github.io/assertion-ledger/agents/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://sagarrsharmaa.github.io/assertion-ledger/benchmark-v1/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://sagarrsharmaa.github.io/assertion-ledger/concepts/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://sagarrsharmaa.github.io/assertion-ledger/decisions/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://sagarrsharmaa.github.io/assertion-ledger/extraction-v1/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+    <url>
+         <loc>https://sagarrsharmaa.github.io/assertion-ledger/ingestion/</loc>
+         <lastmod>2026-11-28</lastmod>
+    </url>
+</urlset>
